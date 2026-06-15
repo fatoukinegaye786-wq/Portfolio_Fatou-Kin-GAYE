@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fatou Kiné Gaye - Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Urbanist:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Urbanist',sans-serif;color:#111827;background:#fff;overflow-x:hidden}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:0;width:100%;z-index:1000;padding:25px 40px;display:flex;align-items:center;justify-content:center;transition:all .4s ease;background:transparent}
+.navbar.scrolled{background:rgba(11,19,43,.95);backdrop-filter:blur(10px);box-shadow:0 4px 20px rgba(0,0,0,.15);padding:15px 40px}
+.nav-menu{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:1400px;list-style:none;padding:0 20px}
+.nav-menu a{color:#fff;text-decoration:none;font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:600;padding:15px 10px;border-radius:6px;transition:all .3s ease;position:relative;text-align:center;white-space:nowrap}
+.nav-menu a::after{content:'';position:absolute;bottom:8px;left:50%;width:0;height:3px;background:#5BC0BE;transition:all .3s ease;transform:translateX(-50%)}
+.nav-menu a:hover::after,.nav-menu a.active::after{width:70%}
+.nav-menu a:hover,.nav-menu a.active{color:#5BC0BE}
+.hamburger{display:none;flex-direction:column;justify-content:center;gap:6px;width:40px;height:40px;cursor:pointer;background:none;border:none}
+.hamburger span{display:block;width:100%;height:4px;background:#fff;border-radius:2px;transition:all .3s}
+.hamburger.active span:nth-child(1){transform:translateY(10px) rotate(45deg)}
+.hamburger.active span:nth-child(2){opacity:0}
+.hamburger.active span:nth-child(3){transform:translateY(-10px) rotate(-45deg)}
+.mobile-menu{position:fixed;top:0;right:-100%;width:100%;height:100vh;background:linear-gradient(135deg,#0B132B,#1C2541);padding:120px 40px 40px;transition:right .4s ease;z-index:999;box-shadow:-10px 0 30px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center}
+.mobile-menu.active{right:0}
+.mobile-menu ul{list-style:none;display:flex;flex-direction:column;gap:30px;width:100%;max-width:500px}
+.mobile-menu a{color:#fff;text-decoration:none;font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:600;padding:20px 0;border-bottom:2px solid rgba(255,255,255,.1);display:block;transition:all .3s;text-align:center;width:100%}
+.mobile-menu a:hover{color:#5BC0BE;padding-left:20px}
+.overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);opacity:0;visibility:hidden;transition:all .3s;z-index:998}
+.overlay.active{opacity:1;visibility:visible}
+@media(max-width:1100px){
+    .nav-menu{display:none}
+    .hamburger{display:flex;position:absolute;right:40px}
+    .navbar{justify-content:flex-start}
+}
+
+/* HERO */
+.hero{position:relative;width:100%;height:100vh;min-height:700px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(135deg,#0B132B 0%,#1C2541 50%,#3A506B 100%)}
+#bgCanvas{position:absolute;top:0;left:0;width:100%;height:100%;z-index:1}
+.hero::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at center,transparent 0%,rgba(11,19,43,.4) 100%);z-index:2}
+.hero-content{position:relative;z-index:10;text-align:center;padding:20px;max-width:1200px}
+.star{position:absolute;z-index:5;opacity:0;animation:starAppear 1.5s ease-out forwards}
+.star-1{top:12%;left:8%;width:120px;height:120px;animation-delay:.5s}
+.star-2{bottom:15%;right:10%;width:70px;height:70px;animation-delay:1.2s}
+.star-3{top:25%;right:15%;width:50px;height:50px;animation-delay:1.8s}
+.star svg{width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(91,192,190,.5))}
+.star-pulse{animation:starPulse 3s ease-in-out infinite}
+@keyframes starAppear{0%{opacity:0;transform:scale(0) rotate(-180deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes starPulse{0%,100%{filter:drop-shadow(0 0 10px rgba(91,192,190,.5));transform:scale(1)}50%{filter:drop-shadow(0 0 25px rgba(91,192,190,.9));transform:scale(1.05)}}
+.hero-title{font-size:clamp(3.5rem,8vw,6.5rem);font-weight:800;color:#fff;letter-spacing:4px;margin-bottom:25px;opacity:0;transform:translateY(30px);text-shadow:0 0 30px rgba(91,192,190,.3);font-family:'Space Grotesk',sans-serif}
+.hero-title.animate{animation:fadeInUp 1s ease-out .8s forwards}
+.hero-subtitle{font-size:clamp(1.1rem,2.8vw,1.8rem);font-weight:300;color:#D1D5DB;margin-bottom:8px;opacity:0;transform:translateY(30px)}
+.hero-subtitle.animate{animation:fadeInUp 1s ease-out 1.5s forwards}
+.hero-tagline{font-family:'Roboto Mono',monospace;font-size:clamp(1rem,2.2vw,1.4rem);font-weight:500;color:#5BC0BE;opacity:0;transform:translateY(30px);display:inline-block;margin-top:10px}
+.hero-tagline.animate{animation:fadeInUp 1s ease-out 2.2s forwards}
+.typewriter-cursor{display:inline-block;width:3px;height:1.2em;background:#5BC0BE;margin-left:5px;vertical-align:middle;animation:blink .8s infinite}
+@keyframes blink{0%,50%{opacity:1}51%,100%{opacity:0}}
+@keyframes fadeInUp{0%{opacity:0;transform:translateY(30px)}100%{opacity:1;transform:translateY(0)}}
+.scroll-arrow{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);z-index:10;cursor:pointer;opacity:0;animation:fadeInUp 1s ease-out 3.5s forwards;transition:all .3s}
+.scroll-arrow:hover{transform:translateX(-50%) scale(1.15)}
+.scroll-arrow svg{width:60px;height:60px;filter:drop-shadow(0 0 10px rgba(91,192,190,.5));animation:bounceArrow 2s ease-in-out infinite}
+@keyframes bounceArrow{0%,100%{transform:translateY(0)}50%{transform:translateY(15px)}}
+
+/* PRÉSENTATION - style carte blanche */
+.presentation-section{background:#fff;padding:100px 20px;display:flex;justify-content:center;align-items:center;min-height:100vh;position:relative;overflow:hidden}
+.presentation-section::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background-image:linear-gradient(rgba(91,192,190,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(91,192,190,.03) 1px,transparent 1px);background-size:50px 50px;pointer-events:none}
+.portfolio-card{background:#fff;max-width:850px;width:100%;position:relative;padding:30px;z-index:1}
+.portfolio-card .star-deco{position:absolute;width:40px;height:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0 L63 37 H100 L70 60 L81 100 L50 75 L19 100 L30 60 L0 37 H37 Z' fill='none' stroke='%230B132B' stroke-width='2.5'/%3E%3C/svg%3E");background-size:contain;background-repeat:no-repeat;opacity:0;top:-10px;left:-10px;transition:all .8s ease}
+.portfolio-card.visible .star-deco{opacity:.9;animation:starRotate 1s ease-out forwards}
+@keyframes starRotate{0%{transform:scale(0) rotate(-180deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:.9}}
+.portfolio-card h1{font-family:'Space Grotesk',sans-serif;font-size:40px;color:#0B132B;margin-bottom:5px;opacity:0;transform:translateX(-30px);transition:all .8s ease .2s}
+.portfolio-card.visible h1{opacity:1;transform:translateX(0)}
+.portfolio-card .barre-cyan{width:0;height:4px;background-color:#00A8E8;margin-bottom:25px;border-radius:2px;transition:width .8s ease .5s}
+.portfolio-card.visible .barre-cyan{width:80px}
+.portfolio-card h2{font-family:'Space Grotesk',sans-serif;font-size:28px;color:#0B132B;margin-bottom:25px;text-align:center;width:100%;opacity:0;transform:translateY(20px);transition:all .8s ease .7s}
+.portfolio-card.visible h2{opacity:1;transform:translateY(0)}
+.text-content p{font-size:16px;line-height:1.6;color:#111827;margin-bottom:15px;text-align:justify;font-weight:500;opacity:0;transform:translateY(20px);transition:all .8s ease}
+.portfolio-card.visible .p1{opacity:1;transform:translateY(0);transition-delay:1s}
+.portfolio-card.visible .p2{opacity:1;transform:translateY(0);transition-delay:1.5s}
+.portfolio-card.visible .p3{opacity:1;transform:translateY(0);transition-delay:2s}
+.buttons-container{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:30px;opacity:0;transform:translateY(20px);transition:all .8s ease 2.5s}
+.portfolio-card.visible .buttons-container{opacity:1;transform:translateY(0)}
+.btn-link{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;background-color:#F9FAFB;border:1px solid #E5E7EB;border-radius:8px;color:#0B132B;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;text-decoration:none;transition:all .3s ease;position:relative;overflow:hidden}
+.btn-link i{font-size:16px;color:#0B132B;transition:all .3s}
+.btn-link:hover{background-color:#0B132B;color:#fff;border-color:#0B132B;transform:translateY(-3px);box-shadow:0 8px 20px rgba(11,19,43,.2)}
+.btn-link:hover i{color:#fff}
+@media(max-width:600px){.buttons-container{grid-template-columns:1fr}.text-content p{font-size:15px;text-align:left}}
+
+/* PARCOURS - timeline */
+.timeline{position:relative;padding-left:40px;border-left:2px solid #E5E7EB;opacity:0;transform:translateY(30px);transition:all .8s ease .3s}
+.portfolio-card.visible .timeline{opacity:1;transform:translateY(0)}
+.timeline-item{position:relative;margin-bottom:50px;display:flex;flex-direction:column;opacity:0;transform:translateY(20px);transition:all .8s ease}
+.portfolio-card.visible .timeline-item:nth-child(1){transition-delay:.5s;opacity:1;transform:translateY(0)}
+.portfolio-card.visible .timeline-item:nth-child(2){transition-delay:.8s;opacity:1;transform:translateY(0)}
+.portfolio-card.visible .timeline-item:nth-child(3){transition-delay:1.1s;opacity:1;transform:translateY(0)}
+.portfolio-card.visible .timeline-item:nth-child(4){transition-delay:1.4s;opacity:1;transform:translateY(0)}
+.portfolio-card.visible .timeline-item:nth-child(5){transition-delay:1.7s;opacity:1;transform:translateY(0)}
+.timeline-badge{position:absolute;left:-71px;top:0;width:60px;height:60px;background:#fff;border:2px solid #E5E7EB;border-radius:50%;display:flex;justify-content:center;align-items:center;overflow:hidden;padding:4px}
+.timeline-badge img{max-width:100%;max-height:100%;object-fit:contain}
+.timeline-date{font-family:'Space Grotesk',sans-serif;font-size:16px;color:#00A8E8;margin-bottom:4px;font-weight:700}
+.timeline-title{font-family:'Space Grotesk',sans-serif;font-size:18px;color:#111827;margin-bottom:15px;font-weight:700;white-space:nowrap}
+.timeline-desc{font-size:16px;line-height:1.6;color:#111827;text-align:justify;text-indent:0;font-weight:500}
+
+/* COMPÉTENCES */
+.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;margin-bottom:30px;opacity:0;transform:translateY(30px);transition:all .8s ease .3s}
+.portfolio-card.visible .skills-grid{opacity:1;transform:translateY(0)}
+.skill-card{background:#F9FAFB;border:1px solid #E5E7EB;border-radius:16px;padding:10px;cursor:pointer;display:flex;justify-content:center;align-items:center;height:200px;overflow:hidden;transition:all .3s}
+.skill-card:hover{border-color:#00A8E8;transform:translateY(-4px);box-shadow:0 10px 20px rgba(0,0,0,.02)}
+.skill-card.active{border-color:#111827;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.04)}
+.skill-card img{width:100%;height:100%;object-fit:cover;border-radius:8px;pointer-events:none}
+.skills-content-display{display:none}
+.skills-content-display.visible{display:block;animation:fadeInUp .6s ease forwards}
+.skill-panel{display:none}
+.skill-panel.show{display:block;animation:fadeInUp .5s ease forwards}
+.section-subtitle{font-family:'Space Grotesk',sans-serif;font-size:20px;text-transform:uppercase;letter-spacing:.5px;color:#111827;margin-top:30px;margin-bottom:14px;font-weight:700}
+.section-subtitle:first-of-type{margin-top:0}
+.tech-list{list-style:none;margin-bottom:25px;margin-left:15px}
+.tech-list li{font-size:15px;line-height:1.6;color:#111827;margin-bottom:10px;position:relative;padding-left:22px;text-align:left;font-weight:500}
+.tech-list li::before{content:"•";position:absolute;left:0;color:#111827;font-size:22px;top:-3px}
+.software-columns-container{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:5px}
+.software-column{display:flex;flex-direction:column;gap:16px}
+.software-box{background:#F9FAFB;border:1px solid #E5E7EB;border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px;transition:all .2s}
+.software-box:hover{border-color:#00A8E8;background:#fff;box-shadow:0 4px 10px rgba(0,0,0,.02)}
+.software-icon{width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.software-icon img{width:100%;height:100%;object-fit:contain}
+.software-name{font-size:15px;color:#111827;font-weight:600}
+@media(max-width:768px){.skills-grid{grid-template-columns:1fr}.software-columns-container{grid-template-columns:1fr}}
+
+/* PROJETS */
+.projects-list{opacity:0;transform:translateY(30px);transition:all .8s ease .3s}
+.portfolio-card.visible .projects-list{opacity:1;transform:translateY(0)}
+.project-card{background:#fff;border:1px solid #E5E7EB;border-radius:16px;margin-bottom:20px;overflow:hidden;transition:all .3s;box-shadow:0 2px 4px rgba(0,0,0,.02)}
+.project-card:hover{border-color:#00A8E8;box-shadow:0 4px 12px rgba(0,168,232,.08)}
+.card-header{display:flex;align-items:center;padding:20px;cursor:pointer;user-select:none;background:#fff;transition:background .2s}
+.card-header:hover{background:#F9FAFB}
+.card-thumbnail{width:110px;height:85px;background:#F9FAFB;border-radius:8px;overflow:hidden;flex-shrink:0;display:flex;justify-content:center;align-items:center;border:1px solid #E5E7EB;padding:4px}
+.card-thumbnail img{width:100%;height:100%;object-fit:contain}
+.card-header-info{flex-grow:1;padding:0 20px}
+.card-header-info h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:#111827;line-height:1.3;text-align:left;margin:0}
+.icon-toggle{font-size:24px;color:#9CA3AF;transition:transform .3s;margin-right:10px}
+.card-content{max-height:0;overflow:hidden;transition:max-height .4s;background:#fff}
+.card-body-wrapper{padding:30px 24px;border-top:1px solid #F3F4F6}
+.project-card.active .card-content{max-height:2500px}
+.project-card.active .icon-toggle{transform:rotate(180deg);color:#00A8E8}
+.project-card.active{border-color:#00A8E8}
+.project-card h3{font-family:'Space Grotesk',sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:1px;color:#111827;margin-top:20px;margin-bottom:8px;font-weight:700}
+.project-card h3:first-child{margin-top:0}
+.project-card p{font-size:15px;line-height:1.6;color:#111827;margin-bottom:15px;text-align:justify}
+.project-card ul{list-style:none;margin-bottom:15px}
+.project-card ul li{font-size:15px;line-height:1.6;color:#111827;margin-bottom:8px;position:relative;padding-left:18px}
+.project-card ul li::before{content:"•";position:absolute;left:0;color:#00A8E8;font-size:16px;top:-1px}
+
+/* CONCLUSION */
+.conclusion-section{opacity:0;transform:translateY(30px);transition:all .8s ease .3s}
+.portfolio-card.visible .conclusion-section{opacity:1;transform:translateY(0)}
+.conclusion-section p{font-size:16px;line-height:1.7;color:#111827;margin-bottom:20px;text-align:justify}
+.conclusion-section p:last-of-type{margin-bottom:0}
+
+/* CONTACT - style page de couverture (fond noir + canvas + étoiles) */
+.contact-hero{position:relative;width:100%;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(135deg,#0B132B 0%,#1C2541 50%,#3A506B 100%);padding:100px 20px}
+.contact-hero #bgCanvasContact{position:absolute;top:0;left:0;width:100%;height:100%;z-index:1}
+.contact-hero::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at center,transparent 0%,rgba(11,19,43,.4) 100%);z-index:2;pointer-events:none}
+.contact-star{position:absolute;z-index:5;opacity:0;animation:starAppear 1.5s ease-out forwards}
+.contact-star-1{top:35%;left:8%;width:100px;height:100px;animation-delay:.5s}
+.contact-star-2{bottom:15%;right:10%;width:60px;height:60px;animation-delay:1.2s}
+.contact-star-3{top:40%;right:15%;width:45px;height:45px;animation-delay:1.8s}
+.contact-star svg{width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(91,192,190,.5))}
+.contact-content{position:relative;z-index:10;max-width:850px;width:100%;padding:30px}
+.contact-card-header{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-bottom:70px;opacity:0;transform:translateX(-30px);transition:all .8s ease}
+.contact-hero.visible .contact-card-header{opacity:1;transform:translateX(0)}
+.contact-card-header .star-deco{width:40px;height:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0 L63 37 H100 L70 60 L81 100 L50 75 L19 100 L30 60 L0 37 H37 Z' fill='none' stroke='%23000000' stroke-width='2.5'/%3E%3C/svg%3E");background-size:contain;background-repeat:no-repeat;opacity:.9;flex-shrink:0;margin-bottom:10px}
+.contact-card-header h1{font-family:'Space Grotesk',sans-serif;font-size:40px;color:#000000;margin:0;margin-bottom:5px}
+.contact-card-header .barre-cyan{width:0;height:4px;background-color:#5BC0BE;border-radius:2px;transition:width .8s ease .5s;margin-bottom:25px}
+.contact-hero.visible .contact-card-header .barre-cyan{width:80px}
+
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-bottom:50px;opacity:0;transform:translateY(30px);transition:all .8s ease .3s}
+.contact-hero.visible .contact-grid{opacity:1;transform:translateY(0)}
+.contact-item{display:flex;align-items:center;gap:30px;padding:0;transition:all .3s}
+.contact-item:hover{transform:translateY(-5px)}
+.contact-icon{width:80px;height:80px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .3s}
+.contact-item:hover .contact-icon{transform:scale(1.1)}
+.contact-icon i{font-size:50px;color:#fff;filter:drop-shadow(0 0 10px rgba(91,192,190,.5))}
+.contact-text p,.contact-text a{font-size:20px;color:rgba(255,255,255,.95);text-decoration:none;transition:all .3s;font-weight:500;line-height:1.5;white-space:nowrap}
+.contact-text a:hover{color:#5BC0BE}
+.contact-buttons{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:50px;opacity:0;transform:translateY(20px);transition:all .8s ease .6s}
+.contact-hero.visible .contact-buttons{opacity:1;transform:translateY(0)}
+.contact-btn-link{display:flex;align-items:center;justify-content:center;gap:10px;padding:15px;background:rgba(91,192,190,.15);border:2px solid #5BC0BE;border-radius:30px;color:#5BC0BE;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;text-decoration:none;transition:all .3s}
+.contact-btn-link:hover{background:#5BC0BE;color:#0B132B;transform:translateY(-5px);box-shadow:0 10px 30px rgba(91,192,190,.3)}
+.contact-btn-link i{font-size:18px}
+@media(max-width:600px){
+    .contact-grid{grid-template-columns:1fr;gap:40px}
+    .contact-item{flex-direction:column;text-align:center}
+    .contact-text p,.contact-text a{white-space:normal}
+    .contact-buttons{grid-template-columns:1fr}
+}
+
+/* FOOTER */
+.footer{background:#0B132B;padding:30px 20px;text-align:center;border-top:1px solid rgba(91,192,190,.2)}
+.footer p{color:rgba(255,255,255,.5);font-size:14px;font-family:'Space Grotesk',sans-serif}
+</style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+<ul class="nav-menu">
+<li><a href="#presentation" class="nav-link">Présentation</a></li>
+<li><a href="#parcours" class="nav-link">Parcours</a></li>
+<li><a href="#competences" class="nav-link">Compétences</a></li>
+<li><a href="#projets" class="nav-link">Projets</a></li>
+<li><a href="#conclusion" class="nav-link">Conclusion</a></li>
+<li><a href="#final" class="nav-link">Contact</a></li>
+</ul>
+<button class="hamburger" id="hamburger" aria-label="Menu">
+<span></span><span></span><span></span>
+</button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+<ul>
+<li><a href="#presentation" class="mobile-link">Présentation</a></li>
+<li><a href="#parcours" class="mobile-link">Parcours</a></li>
+<li><a href="#competences" class="mobile-link">Compétences</a></li>
+<li><a href="#projets" class="mobile-link">Projets</a></li>
+<li><a href="#conclusion" class="mobile-link">Conclusion</a></li>
+<li><a href="#final" class="mobile-link">Contact</a></li>
+</ul>
+</div>
+<div class="overlay" id="overlay"></div>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+<canvas id="bgCanvas"></canvas>
+<div class="star star-1"><svg viewBox="0 0 100 100"><polygon points="50,5 61,35 95,35 68,57 79,91 50,70 21,91 32,57 5,35 39,35" fill="none" stroke="#5BC0BE" stroke-width="2" class="star-pulse"/></svg></div>
+<div class="star star-2"><svg viewBox="0 0 100 100"><polygon points="50,5 61,35 95,35 68,57 79,91 50,70 21,91 32,57 5,35 39,35" fill="none" stroke="#5BC0BE" stroke-width="2.5" class="star-pulse"/></svg></div>
+<div class="star star-3"><svg viewBox="0 0 100 100"><polygon points="50,5 61,35 95,35 68,57 79,91 50,70 21,91 32,57 5,35 39,35" fill="none" stroke="#5BC0BE" stroke-width="3" class="star-pulse"/></svg></div>
+<div class="hero-content">
+<h1 class="hero-title">Fatou Kiné GAYE</h1>
+<p class="hero-subtitle">Future élève ingénieure en Génie Nucléaire à ESIX Normandie</p>
+<p class="hero-tagline"><span id="typewriterText"></span><span class="typewriter-cursor"></span></p>
+</div>
+<a href="#presentation" class="scroll-arrow" aria-label="Défiler">
+<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="30" cy="30" r="28" stroke="#5BC0BE" stroke-width="2" opacity="0.3"/>
+<path d="M20 25 L30 35 L40 25" stroke="#5BC0BE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</a>
+</section>
+
+<!-- PRÉSENTATION -->
+<section class="presentation-section" id="presentation">
+<div class="portfolio-card" id="portfolioCard">
+<div class="star-deco"></div>
+<h1>Qui suis-je ?</h1>
+<div class="barre-cyan"></div>
+<h2>Salut !</h2>
+<div class="text-content">
+<p class="p1">Je m'appelle Fatou Kiné GAYE et je termine actuellement ma troisième année de BUT Génie Chimique et Génie des Procédés à l'IUT de Rouen. J'ai été admise en cycle ingénieur Génie Nucléaire à ESIX Normandie pour la rentrée prochaine. Ce choix, je ne l'ai pas fait au hasard. Plus j'ai avancé dans mes études, plus j'ai compris que je voulais évoluer dans un domaine où la rigueur, la précision et le sens des responsabilités ont une vraie importance.</p>
+<p class="p2">Le nucléaire m'attire pour l'exigence qu'il impose chaque jour. Il faut comprendre avant d'agir. Il faut être attentive, méthodique et capable de garder son sérieux face à des systèmes complexes. C'est cette manière de travailler qui me motive. J'aime apprendre, chercher à comprendre le fonctionnement des installations et voir comment chaque détail peut avoir des conséquences sur l'ensemble.</p>
+<p class="p3">Je suis quelqu'un de sérieux et constant dans mon travail. Quand je fais quelque chose, je veux le comprendre et le faire correctement. J'avance avec patience, méthode et envie d'apprendre. Pour moi, le travail bien fait n'est pas un détail. C'est une manière de respecter son métier, les équipes avec lesquelles on travaille et les responsabilités que l'on porte.</p>
+</div>
+<div class="buttons-container">
+<a href="https://drive.google.com/file/d/1EX7O3HIuKIDa5PrHbeXWm7BXovZQIfLt/view?usp=sharing" class="btn-link" target="_blank"><i class="fa-solid fa-file-pdf"></i><span>Mon CV</span></a>
+<a href="https://www.linkedin.com/in/fatou-kin%C3%A9-gaye-832b66284" class="btn-link" target="_blank"><i class="fa-brands fa-linkedin"></i><span>LinkedIn</span></a>
+<a href="mailto:fatoukine.gaye786@gmail.com" class="btn-link"><i class="fa-solid fa-envelope"></i><span>Adresse mail</span></a>
+</div>
+</div>
+</section>
+
+<!-- PARCOURS -->
+<section class="presentation-section" id="parcours">
+<div class="portfolio-card" id="parcoursCard">
+<div class="star-deco"></div>
+<h1>Mon Parcours</h1>
+<div class="barre-cyan"></div>
+<div class="timeline">
+
+<div class="timeline-item">
+<div class="timeline-badge"><img src="https://esix.alumni.unicaen.fr/medias/image/12267457996062dbde3dcd1.png" alt="ESIX"></div>
+<span class="timeline-date">2026 - 2029</span>
+<h2 class="timeline-title">Diplôme d'ingénieur en Génie Nucléaire à l'ESIX Normandie</h2>
+<p class="timeline-desc">Cette formation permet de comprendre le fonctionnement des installations nucléaires ainsi que les enjeux liés à la sûreté et à la gestion des risques. Elle aborde également la radioprotection, le démantèlement, la gestion des déchets, ainsi que les operations de décontamination et d'assainissement. Les projets et travaux pratiques permettent d'appliquer ces notions sur des cas concrets, tout en développant le travail en équipe, la communication et la gestion de projet.</p>
+</div>
+
+<div class="timeline-item">
+<div class="timeline-badge"><img src="https://thf.bing.com/th/id/OIP.0ftOcAM3mWs8wA8yhymk8gAAAA?w=149&h=150&c=7&r=0&o=7&cb=thfc1falcon2&dpr=1.3&pid=1.7&rm=3" alt="IUT Rouen"></div>
+<span class="timeline-date">2023 - 2026</span>
+<h2 class="timeline-title">BUT Génie Chimique et Génie des Procédés à l'IUT de Rouen</h2>
+<p class="timeline-desc">Le BUT GCGP m'a formée à la conception, au dimensionnement et à la conduite d'opérations pilotes. J'ai fait des projets et des travaux pratiques en génie chimique, chimie analytique et chimie organique, en équipe. Cette formation m'a appris à comprendre un procédé, suivre son fonctionnement et participer à son analyse, tout en respectant les règles de sécurité et la gestion de projet.</p>
+</div>
+
+<div class="timeline-item">
+<div class="timeline-badge"><img src="https://www.sar.sn/storage/2021/09/logo-sar-ok-1.png" alt="SAR"></div>
+<span class="timeline-date">Mai - Juillet 2025</span>
+<h2 class="timeline-title">Stagiaire en génie des procédés à la Société Africaine de Raffinage</h2>
+<p class="timeline-desc">Durant ce stage, j'ai modélisé un procédé de raffinage et réalisé des simulations de 101 ratios de mélanges de bruts pétroliers afin d'optimiser les conditions opératoires et obtenir un meilleur rendement en gazole. J'ai analysé les résultats obtenus, proposé des ajustements et rédigé un document technique de synthèse.</p>
+</div>
+
+<div class="timeline-item">
+<div class="timeline-badge"><img src="https://legrandfrere.africa/wp-content/uploads/LOGO-UCAD.png" alt="UCAD"></div>
+<span class="timeline-date">Février - Avril 2023</span>
+<h2 class="timeline-title">Secrétaire d'examen à l'Université Cheikh Anta Diop de Dakar</h2>
+<p class="timeline-desc">J'aidais les étudiants à s'installer, donnais les consignes avant le début de l'examen et assurais la surveillance des épreuves.</p>
+</div>
+
+<div class="timeline-item">
+<div class="timeline-badge"><img src="https://i.pinimg.com/736x/36/4c/23/364c23f7173bd9c64461df9976719477.jpg" alt="AIBD"></div>
+<span class="timeline-date">Juin - Juillet 2018</span>
+<h2 class="timeline-title">Stage d'observation à l'Aéroport Blaise Diagne</h2>
+<p class="timeline-desc">J'ai observé le fonctionnement aéroportuaire et participé à des tâches simples et administratives.</p>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- COMPÉTENCES -->
+<section class="presentation-section" id="competences">
+<div class="portfolio-card" id="competencesCard">
+<div class="star-deco"></div>
+<h1>Compétences</h1>
+<div class="barre-cyan"></div>
+<div class="skills-grid">
+<div class="skill-card" onclick="switchTab('tech-panel',this)"><img src="https://drive.google.com/thumbnail?sz=w1000&id=1J6Vc39Gerh0sxGMiY0FF-0glu3oceaxL" alt="Techniques"></div>
+<div class="skill-card" onclick="switchTab('software-panel',this)"><img src="https://drive.google.com/thumbnail?sz=w1000&id=1lgOJsA7IIjehlxngbyANc0rVfwKK_-UH" alt="Logiciels"></div>
+<div class="skill-card" onclick="switchTab('transversal-panel',this)"><img src="https://drive.google.com/thumbnail?sz=w1000&id=1dK7szEqRs1AtA4fdzXRc20UlDpvhKsC2" alt="Transversales"></div>
+</div>
+<div class="skills-content-display" id="skillsContentDisplay">
+
+<div id="tech-panel" class="skill-panel">
+<div class="section-subtitle">Procédés industriels</div>
+<ul class="tech-list">
+<li>Opérations unitaires : distillation, filtration, extraction, réacteurs</li>
+<li>Optimisation des conditions opératoires</li>
+<li>Conduite et suivi de procédés</li>
+<li>Bilans matière et énergie</li>
+</ul>
+<div class="section-subtitle">Sûreté et sécurité</div>
+<ul class="tech-list">
+<li>Risques chimiques, incendie et explosion</li>
+<li>Analyse des risques industriels</li>
+<li>Sécurité des procédés - HSE</li>
+</ul>
+<div class="section-subtitle">Installations et équipements</div>
+<ul class="tech-list">
+<li>Compréhension du fonctionnement des installations</li>
+<li>Identification des équipements et points critiques</li>
+<li>Dimensionnement d'équipements</li>
+</ul>
+</div>
+
+<div id="software-panel" class="skill-panel">
+<div class="software-columns-container">
+<div class="software-column">
+<div class="software-box"><div class="software-icon"><img src="https://control.com/uploads/company/logos/AVEVA_logo_.png" alt="Pro/II"></div><div class="software-name">Pro/II</div></div>
+<div class="software-box"><div class="software-icon"><img src="https://tse4.mm.bing.net/th/id/OIP.ggyQgQu24QDIfmwR7q7nNgHaHa?cb=thfvnextfalcon2&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Aspen HYSYS"></div><div class="software-name">Aspen HYSYS</div></div>
+<div class="software-box"><div class="software-icon"><img src="https://thfvnext.bing.com/th/id/OIP.3VzmrIbXj8plLN227rnmZwAAAA?w=119&h=180&c=7&r=0&o=7&cb=thfvnextfalcon2&dpr=1.3&pid=1.7&rm=3" alt="ProSimPlus"></div><div class="software-name">ProSimPlus</div></div>
+</div>
+<div class="software-column">
+<div class="software-box"><div class="software-icon"><img src="https://www.bing.com/th/id/OIP.ihxb_BC8645cjiNPrCqImQHaHa?w=193&h=193&c=8&rs=1&qlt=90&o=6&dpr=1.3&pid=3.1&rm=2" alt="AutoCAD"></div><div class="software-name">AutoCAD</div></div>
+<div class="software-box"><div class="software-icon"><img src="https://thfvnext.bing.com/th/id/OIP.tWFNEU2_ZTCIQW97tH0DoAHaFb?w=203&h=180&c=7&r=0&o=7&cb=thfvnextfalcon2&dpr=1.3&pid=1.7&rm=3" alt="MATLAB"></div><div class="software-name">MATLAB</div></div>
+<div class="software-box"><div class="software-icon"><img src="https://thfvnext.bing.com/th/id/OIP.b-ThDbskAeGUtuwBvB649AHaE6?w=251&h=180&c=7&r=0&o=7&cb=thfvnextfalcon2&dpr=1.3&pid=1.7&rm=3" alt="Scilab"></div><div class="software-name">Scilab</div></div>
+</div>
+<div class="software-column">
+<div class="software-box"><div class="software-icon"><img src="https://www.bing.com/th/id/OIP.SR8quKEZ4wIqaXyidcIwKwHaEK?w=193&h=135&c=8&rs=1&qlt=90&o=6&dpr=1.3&pid=3.1&rm=2" alt="Word"></div><div class="software-name">Word</div></div>
+<div class="software-box"><div class="software-icon"><img src="https://www.bing.com/th/id/OIP.qrTIHqVoia1KRS6e6WMZOgHaG4?w=193&h=180&c=8&rs=1&qlt=90&o=6&dpr=1.3&pid=3.1&rm=2" alt="Excel"></div><div class="software-name">Excel</div></div>
+<div class="software-box"><div class="software-icon"><img src="https://www.bing.com/th/id/OIP.NjsdryPyUZx19wO44KGzTAHaG4?w=193&h=180&c=8&rs=1&qlt=90&o=6&dpr=1.3&pid=3.1&rm=2" alt="PowerPoint"></div><div class="software-name">PowerPoint</div></div>
+</div>
+</div>
+</div>
+
+<div id="transversal-panel" class="skill-panel">
+<div class="section-subtitle">Soft Skills</div>
+<ul class="tech-list">
+<li>Organisation et gestion des priorités</li>
+<li>Analyse et résolution de problèmes</li>
+<li>Communication écrite et orale</li>
+<li>Capacité d'adaptation</li>
+<li>Gestion de projet</li>
+<li>Travail en équipe</li>
+<li>Autonomie</li>
+<li>Rigueur</li>
+</ul>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- PROJETS -->
+<section class="presentation-section" id="projets">
+<div class="portfolio-card" id="projetsCard">
+<div class="star-deco"></div>
+<h1>Projets Académiques</h1>
+<div class="barre-cyan"></div>
+<div class="projects-list">
+
+<div class="project-card">
+<div class="card-header" onclick="toggleCard(this)">
+<div class="card-thumbnail"><img src="https://drive.google.com/thumbnail?id=1johk5crWPyATasA3i1BdIQ4BMed8mgSP&sz=w500" alt="Hydrolyse"></div>
+<div class="card-header-info"><h2>Étude thermique de l'hydrolyse de l'anhydride acétique</h2></div>
+<div class="icon-toggle">▼</div>
+</div>
+<div class="card-content"><div class="card-body-wrapper">
+<h3>Contexte</h3>
+<p>Ce travail a été réalisé sur un réacteur parfaitement agité. L'objectif était de comprendre l'évolution thermique d'une réaction fortement exothermique et d'identifier les conditions pouvant entraîner une dérive de température.</p>
+<h3>Démarche</h3>
+<p>Une série de 8 essais a été construite selon un plan d'expériences fractionnaire afin d'évaluer l'effet combiné de la concentration, des quantités introduites, de la température initiale et de l'agitation.</p>
+<p>Les profils de température ont été suivis en continu via une acquisition LabVIEW. Les données ont ensuite été comparées afin d'analyser les écarts de comportement selon les conditions opératoires.</p>
+<p>Une phase de calibration du réacteur a permis d'estimer les échanges thermiques et de sécuriser l'exploitation des résultats.</p>
+<h3>Résultats</h3>
+<p>Le comportement thermique varie fortement selon les conditions opératoires, principalement en fonction de la capacité du système à dissiper la chaleur produite.</p>
+<p>On met en évidence :</p>
+<ul>
+<li>les échanges thermiques du réacteur</li>
+<li>l'élévation adiabatique (ΔTad)</li>
+<li>la température maximale atteignable (MTSR)</li>
+<li>des zones de fonctionnement instables</li>
+</ul>
+<p>La réaction présente un caractère fortement exothermique, avec un risque réel d'emballement si les conditions ne sont pas maîtrisées.</p>
+<h3>Conclusion</h3>
+<p>Ce travail permet de relier directement le comportement expérimental à une logique de sûreté des procédés, en identifiant les paramètres critiques qui gouvernent la stabilité thermique.</p>
+</div></div>
+</div>
+
+<div class="project-card">
+<div class="card-header" onclick="toggleCard(this)">
+<div class="card-thumbnail"><img src="https://thfvnext.bing.com/th/id/OIP._OEM4HAc758tRk4v2cwwnQHaHa?w=184&h=183&c=7&r=0&o=7&cb=thfvnextfalcon2&dpr=1.3&pid=1.7&rm=3" alt="DSC"></div>
+<div class="card-header-info"><h2>Analyse thermique par DSC du nitroacétanilide</h2></div>
+<div class="icon-toggle">▼</div>
+</div>
+<div class="card-content"><div class="card-body-wrapper">
+<h3>Contexte</h3>
+<p>Caractérisation par DSC (300 Caliris) d'un composé organique afin d'évaluer sa stabilité thermique et d'identifier ses conditions de décomposition en environnement industriel.</p>
+<h3>Démarche</h3>
+<p>Les analyses ont été réalisées sous atmosphère inerte afin de garantir la fiabilité des mesures.</p>
+<p>L'exploitation des thermogrammes a permis d'identifier les transitions de phase, d'étudier le comportement en décomposition et d'analyser la cinétique de réaction via la méthode de Kissinger. L'évaluation a été complétée par des indicateurs de sûreté thermique.</p>
+<h3>Résultats</h3>
+<p>Le matériau présente :</p>
+<ul>
+<li>une fusion autour de 202 °C</li>
+<li>une solidification vers 186 °C avec présence de surfusion</li>
+<li>un début de décomposition entre 240 et 260 °C, avec un pic autour de 330 °C</li>
+</ul>
+<p>L'énergie d'activation est estimée à environ 146 kJ/mol. Les indicateurs TD24 et TMRad montrent une perte progressive de stabilité thermique à partir de températures modérées.</p>
+<h3>Conclusion</h3>
+<p>Le composé présente une stabilité limitée, avec une zone d'utilisation restreinte entre fusion et décomposition. Les résultats permettent de fixer des seuils thermiques critiques pour le stockage et la manipulation en contexte industriel.</p>
+</div></div>
+</div>
+
+<div class="project-card">
+<div class="card-header" onclick="toggleCard(this)">
+<div class="card-thumbnail"><img src="https://drive.google.com/thumbnail?id=1Pi2PzD8E4ygpJtooFHGXfm5pvql6iq9Z&sz=w500" alt="SO2"></div>
+<div class="card-header-info"><h2>Étude et dimensionnement d'une colonne à garnissage pour l'absorption de SO₂</h2></div>
+<div class="icon-toggle">▼</div>
+</div>
+<div class="card-content"><div class="card-body-wrapper">
+<h3>Contexte</h3>
+<p>Dimensionnement d'une colonne à garnissage destinée à l'absorption de SO₂ contenu dans un flux gazeux issu de la combustion du soufre, avec un objectif de récupération de 95 % du polluant.</p>
+<h3>Démarche</h3>
+<p>L'étude repose sur une approche complète de séparation gaz-liquide.</p>
+<p>Les bilans matière ont permis de définir les conditions opératoires et le débit de solvant nécessaire. Les données d'équilibre SO₂/eau ont été exploitées afin d'établir la droite opératoire et d'évaluer les performances de transfert via le nombre d'unités de transfert.</p>
+<p>Le dimensionnement hydraulique a été réalisé à partir de corrélations industrielles et du diagramme d'Eckert afin de définir le diamètre de la colonne et vérifier les conditions de fonctionnement. Le choix du garnissage a été effectué en tenant compte des performances de transfert et des contraintes industrielles. Une analyse technico-économique a complété l'étude.</p>
+<h3>Résultats</h3>
+<p>Le dimensionnement conduit à une colonne de diamètre d'environ 1,27 m et une hauteur de garnissage proche de 11 m pour atteindre l'objectif de récupération de 95 % du SO₂.</p>
+<p>Les performances obtenues correspondent à un nombre d'unités de transfert (NUT) d'environ 4,16 et une hauteur d'unité de transfert (HUT) de 2,6 m. Le garnissage retenu est de type céramique.</p>
+<p>L'étude met en évidence un investissement d'environ 254 k€, avec un coût d'exploitation principalement lié à la consommation de solvant.</p>
+<h3>Conclusion</h3>
+<p>Le dimensionnement relie les phénomènes de transfert de matière, les contraintes hydrodynamiques et les aspects économiques afin d'aboutir à une solution industrielle cohérente et exploitable.</p>
+</div></div>
+</div>
+
+<div class="project-card">
+<div class="card-header" onclick="toggleCard(this)">
+<div class="card-thumbnail"><img src="https://drive.google.com/thumbnail?id=1AbBWOkaW-LpTCtoncpUkzevBembpH_DG&sz=w500" alt="Batch"></div>
+<div class="card-header-info"><h2>Dimensionnement et optimisation d'un réacteur batch</h2></div>
+<div class="icon-toggle">▼</div>
+</div>
+<div class="card-content"><div class="card-body-wrapper">
+<h3>Contexte</h3>
+<p>Étude d'un réacteur batch industriel utilisé pour un procédé thermosensible. L'objectif était de réduire le temps de chauffe tout en respectant une contrainte de production fixée à 20 minutes.</p>
+<h3>Démarche</h3>
+<p>Le comportement thermique du système a été modélisé à partir des bilans matière et énergie afin d'identifier les limitations du procédé.</p>
+<p>Les transferts thermiques ont été évalués à partir de corrélations industrielles en distinguant les résistances côté produit et côté utilités. L'analyse a porté sur l'influence de l'agitation et du débit du fluide de chauffage, en intégrant les contraintes mécaniques et hydrauliques du système.</p>
+<p>Une étude des régimes de fonctionnement a permis d'identifier les leviers d'optimisation et leurs limites physiques.</p>
+<h3>Résultats</h3>
+<p>Le fonctionnement nominal conduit à un temps de chauffe d'environ 45 minutes, non conforme à la contrainte industrielle.</p>
+<p>L'augmentation de l'agitation permet d'améliorer le transfert thermique et d'atteindre un temps de chauffe proche de 20 minutes.</p>
+<p>Au-delà d'un certain seuil, l'augmentation du débit du fluide caloporteur n'apporte qu'un gain limité, le procédé étant dominé par les résistances internes.</p>
+<h3>Conclusion</h3>
+<p>L'étude met en évidence que la performance thermique est principalement gouvernée par l'agitation, tandis que les autres leviers deviennent secondaires dans le régime étudié. L'ensemble du procédé reste contraint par des limitations mécaniques et hydrauliques réelles.</p>
+</div></div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- CONCLUSION -->
+<section class="presentation-section" id="conclusion">
+<div class="portfolio-card" id="conclusionCard">
+<div class="star-deco"></div>
+<h1>Conclusion</h1>
+<div class="barre-cyan"></div>
+<div class="conclusion-section">
+<p>Ce portfolio présente mon parcours académique ainsi que les projets qui ont marqué ma formation, mais il ne résume pas à lui seul la personne que je suis.</p>
+<p>Tout au long de mon parcours, j'ai appris qu'aucune expérience n'est insignifiante lorsque l'on a envie de progresser. Que ce soit dans mes études, mes projets ou mes expériences professionnelles, j'ai toujours abordé les difficultés de la même manière : apprendre, persévérer et avancer. Je ne prétends pas tout savoir aujourd'hui. En revanche, je suis convaincue que lorsqu'on me donne une opportunité, je m'investis pleinement pour être à la hauteur de la confiance accordée. J'aime comprendre ce que je fais, travailler avec rigueur et m'améliorer continuellement.</p>
+<p>C'est précisément ce que je recherche à travers une alternance d'ingénieure sur trois ans : apprendre un métier au contact de professionnels expérimentés, développer mes compétences sur le terrain et contribuer à des projets concrets. À long terme, je souhaite évoluer dans le secteur nucléaire en participant à des projets techniques à fort enjeu où la sûreté, la fiabilité et la performance des installations occupent une place essentielle. J'aimerais développer une solide expertise de terrain, contribuer à la résolution de problématiques complexes et prendre progressivement davantage de responsabilités au sein de projets industriels d'envergure. Aujourd'hui, je ne souhaite pas être considérée uniquement pour ce que je sais déjà faire, mais également pour ce que je suis capable d'apprendre, de construire et d'apporter dans la durée.</p>
+<p>Si mon profil retient votre attention, je serais ravie d'échanger avec vous et de construire la suite de cette aventure professionnelle à vos côtés.</p>
+</div>
+</div>
+</section>
+
+<!-- SECTION FINALE - CONTACT (même arrière-plan que la page de couverture) -->
+<section class="contact-hero" id="final">
+<canvas id="bgCanvasContact"></canvas>
+<div class="contact-star contact-star-1"><svg viewBox="0 0 100 100"><polygon points="50,5 61,35 95,35 68,57 79,91 50,70 21,91 32,57 5,35 39,35" fill="none" stroke="#5BC0BE" stroke-width="2" class="star-pulse"/></svg></div>
+<div class="contact-star contact-star-2"><svg viewBox="0 0 100 100"><polygon points="50,5 61,35 95,35 68,57 79,91 50,70 21,91 32,57 5,35 39,35" fill="none" stroke="#5BC0BE" stroke-width="2.5" class="star-pulse"/></svg></div>
+<div class="contact-star contact-star-3"><svg viewBox="0 0 100 100"><polygon points="50,5 61,35 95,35 68,57 79,91 50,70 21,91 32,57 5,35 39,35" fill="none" stroke="#5BC0BE" stroke-width="3" class="star-pulse"/></svg></div>
+<div class="contact-content">
+<div class="contact-card-header">
+<div class="star-deco"></div>
+<h1>Contact</h1>
+<div class="barre-cyan"></div>
+</div>
+<div class="contact-grid">
+<div class="contact-item">
+<div class="contact-icon"><i class="fa-solid fa-envelope"></i></div>
+<div class="contact-text">
+<a href="mailto:fatoukine.gaye786@gmail.com">fatoukine.gaye786@gmail.com</a>
+</div>
+</div>
+<div class="contact-item">
+<div class="contact-icon"><i class="fa-solid fa-location-dot"></i></div>
+<div class="contact-text">
+<p>Mobile partout en France</p>
+</div>
+</div>
+</div>
+<div class="contact-buttons">
+<a href="https://drive.google.com/file/d/1EX7O3HIuKIDa5PrHbeXWm7BXovZQIfLt/view?usp=sharing" target="_blank" class="contact-btn-link">
+<i class="fa-solid fa-file-pdf"></i>
+<span>Mon CV</span>
+</a>
+<a href="https://www.linkedin.com/in/fatou-kin%C3%A9-gaye-832b66284" target="_blank" class="contact-btn-link">
+<i class="fa-brands fa-linkedin"></i>
+<span>LinkedIn</span>
+</a>
+</div>
+</div>
+</section>
+
+<footer class="footer">
+<p>© 2026 Fatou Kiné Gaye - Tous droits réservés</p>
+</footer>
+
+<script>
+const navbar=document.getElementById('navbar');
+window.addEventListener('scroll',()=>{if(window.scrollY>50)navbar.classList.add('scrolled');else navbar.classList.remove('scrolled')});
+
+const sections=document.querySelectorAll('section[id]');
+const navLinks=document.querySelectorAll('.nav-link');
+window.addEventListener('scroll',()=>{
+let current='';
+sections.forEach(s=>{const t=s.offsetTop-100;if(window.scrollY>=t)current=s.getAttribute('id')});
+navLinks.forEach(l=>{l.classList.remove('active');if(l.getAttribute('href')==='#'+current)l.classList.add('active')})
+});
+
+const hamburger=document.getElementById('hamburger');
+const mobileMenu=document.getElementById('mobileMenu');
+const overlay=document.getElementById('overlay');
+const mobileLinks=document.querySelectorAll('.mobile-link');
+function toggleMenu(){hamburger.classList.toggle('active');mobileMenu.classList.toggle('active');overlay.classList.toggle('active');document.body.style.overflow=mobileMenu.classList.contains('active')?'hidden':''}
+hamburger.addEventListener('click',toggleMenu);
+overlay.addEventListener('click',toggleMenu);
+mobileLinks.forEach(l=>l.addEventListener('click',()=>{if(mobileMenu.classList.contains('active'))toggleMenu()}));
+
+/* Canvas principal (page de couverture) */
+const canvas=document.getElementById('bgCanvas');
+const ctx=canvas.getContext('2d');
+let width,height,particles=[],gridLines=[],animationFrame;
+function resizeCanvas(){width=canvas.width=window.innerWidth;height=canvas.height=window.innerHeight;initGrid();initParticles()}
+function initGrid(){gridLines=[];const s=80;for(let x=0;x<width;x+=s)gridLines.push({x1:x,y1:0,x2:x,y2:height,alpha:.03+Math.random()*.05});for(let y=0;y<height;y+=s)gridLines.push({x1:0,y1:y,x2:width,y2:y,alpha:.03+Math.random()*.05})}
+function initParticles(){particles=[];const n=Math.min(80,Math.floor(width*height/15000));for(let i=0;i<n;i++)particles.push({x:Math.random()*width,y:Math.random()*height,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5,size:Math.random()*2+1,alpha:Math.random()*.5+.2})}
+function drawGrid(){ctx.strokeStyle='#5BC0BE';gridLines.forEach(l=>{ctx.globalAlpha=l.alpha;ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(l.x1,l.y1);ctx.lineTo(l.x2,l.y2);ctx.stroke()})}
+function drawParticles(){particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>width)p.vx*=-1;if(p.y<0||p.y>height)p.vy*=-1;ctx.globalAlpha=p.alpha;ctx.fillStyle='#5BC0BE';ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()});ctx.strokeStyle='#5BC0BE';ctx.lineWidth=.5;for(let i=0;i<particles.length;i++)for(let j=i+1;j<particles.length;j++){const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<150){ctx.globalAlpha=(1-d/150)*.15;ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.stroke()}}}
+function animate(){ctx.clearRect(0,0,width,height);ctx.globalAlpha=1;drawGrid();drawParticles();animationFrame=requestAnimationFrame(animate)}
+
+/* Canvas Contact (même animation que la page de couverture) */
+const canvasContact=document.getElementById('bgCanvasContact');
+const ctxContact=canvasContact.getContext('2d');
+let widthC,heightC,particlesC=[],gridLinesC=[],animationFrameC;
+function resizeCanvasContact(){
+    const section=document.querySelector('.contact-hero');
+    widthC=canvasContact.width=section.offsetWidth;
+    heightC=canvasContact.height=section.offsetHeight;
+    initGridContact();initParticlesContact();
+}
+function initGridContact(){gridLinesC=[];const s=80;for(let x=0;x<widthC;x+=s)gridLinesC.push({x1:x,y1:0,x2:x,y2:heightC,alpha:.03+Math.random()*.05});for(let y=0;y<heightC;y+=s)gridLinesC.push({x1:0,y1:y,x2:widthC,y2:y,alpha:.03+Math.random()*.05})}
+function initParticlesContact(){particlesC=[];const n=Math.min(80,Math.floor(widthC*heightC/15000));for(let i=0;i<n;i++)particlesC.push({x:Math.random()*widthC,y:Math.random()*heightC,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5,size:Math.random()*2+1,alpha:Math.random()*.5+.2})}
+function drawGridContact(){ctxContact.strokeStyle='#5BC0BE';gridLinesC.forEach(l=>{ctxContact.globalAlpha=l.alpha;ctxContact.lineWidth=.5;ctxContact.beginPath();ctxContact.moveTo(l.x1,l.y1);ctxContact.lineTo(l.x2,l.y2);ctxContact.stroke()})}
+function drawParticlesContact(){particlesC.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>widthC)p.vx*=-1;if(p.y<0||p.y>heightC)p.vy*=-1;ctxContact.globalAlpha=p.alpha;ctxContact.fillStyle='#5BC0BE';ctxContact.beginPath();ctxContact.arc(p.x,p.y,p.size,0,Math.PI*2);ctxContact.fill()});ctxContact.strokeStyle='#5BC0BE';ctxContact.lineWidth=.5;for(let i=0;i<particlesC.length;i++)for(let j=i+1;j<particlesC.length;j++){const dx=particlesC[i].x-particlesC[j].x,dy=particlesC[i].y-particlesC[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<150){ctxContact.globalAlpha=(1-d/150)*.15;ctxContact.beginPath();ctxContact.moveTo(particlesC[i].x,particlesC[i].y);ctxContact.lineTo(particlesC[j].x,particlesC[j].y);ctxContact.stroke()}}}
+function animateContact(){ctxContact.clearRect(0,0,widthC,heightC);ctxContact.globalAlpha=1;drawGridContact();drawParticlesContact();animationFrameC=requestAnimationFrame(animateContact)}
+
+const typewriterText="> Recherche Alternance 2026-2029";
+let charIndex=0;
+const typewriterEl=document.getElementById('typewriterText');
+function typeWriter(){if(charIndex<typewriterText.length){typewriterEl.textContent+=typewriterText.charAt(charIndex);charIndex++;setTimeout(typeWriter,60)}}
+
+const observer=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')})},{threshold:.15});
+document.querySelectorAll('.section,.portfolio-card,.final-section,.contact-hero').forEach(s=>observer.observe(s));
+
+function switchTab(panelId, cardElement) {
+    document.querySelectorAll('.skill-card').forEach(c => c.classList.remove('active'));
+    cardElement.classList.add('active');
+    
+    const contentDisplay = document.getElementById('skillsContentDisplay');
+    contentDisplay.style.display = 'block';
+    setTimeout(() => {
+        contentDisplay.classList.add('visible');
+    }, 10);
+
+    document.querySelectorAll('.skill-panel').forEach(p => {
+        p.classList.remove('show');
+        p.style.display = 'none';
+    });
+    
+    const target = document.getElementById(panelId);
+    target.style.display = 'block';
+    setTimeout(() => {
+        target.classList.add('show');
+    }, 10);
+}
+
+function toggleCard(header){header.parentElement.classList.toggle('active')}
+
+window.addEventListener('load',()=>{
+    resizeCanvas();animate();
+    resizeCanvasContact();animateContact();
+    setTimeout(()=>{document.querySelector('.hero-title').classList.add('animate');document.querySelector('.hero-subtitle').classList.add('animate');document.querySelector('.hero-tagline').classList.add('animate')},100);
+    setTimeout(typeWriter,2500);
+});
+window.addEventListener('resize',()=>{
+    cancelAnimationFrame(animationFrame);resizeCanvas();animate();
+    cancelAnimationFrame(animationFrameC);resizeCanvasContact();animateContact();
+});
+</script>
+
+</body>
+</html>
